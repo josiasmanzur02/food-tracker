@@ -128,7 +128,6 @@ a {
 .history-row,
 .modal-shell__header,
 .sheet-actions,
-.quick-actions,
 .mini-grid,
 .field-row,
 .stats-grid,
@@ -267,7 +266,6 @@ a {
   background: linear-gradient(90deg, var(--primary), #5f9b75);
 }
 
-.quick-actions,
 .field-row,
 .mini-grid,
 .meal-results__summary,
@@ -326,8 +324,14 @@ a {
   color: var(--danger);
 }
 
-.button--large {
-  flex: 1 1 220px;
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.quick-actions .button--primary {
+  grid-column: 1 / -1;
 }
 
 .button--inline {
@@ -634,9 +638,32 @@ a {
 
 .food-search__form,
 .food-search__results,
-.food-search__confirm {
+.food-search__confirm,
+.barcode-lookup {
   display: grid;
   gap: 0.75rem;
+}
+
+.barcode-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #121712;
+}
+
+.barcode-preview video {
+  display: block;
+  width: 100%;
+  height: min(32dvh, 280px);
+  object-fit: contain;
+}
+
+.barcode-preview__guide {
+  position: absolute;
+  inset: 30% 10%;
+  border: 2px solid white;
+  border-radius: 12px;
+  pointer-events: none;
 }
 
 .food-search__result {
@@ -786,7 +813,12 @@ a {
   }
 
   .quick-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
+  }
+
+  .quick-actions .button--primary {
+    grid-column: auto;
   }
 
   .bottom-nav {

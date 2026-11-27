@@ -12,6 +12,7 @@
 		A00000000000000000000003 /* web in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* web */; };
 		A00000000000000000000004 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000014 /* HealthKit.framework */; };
 		A00000000000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000018 /* Assets.xcassets */; };
+		A00000000000000000000006 /* FoodBarcodeScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000019 /* FoodBarcodeScanner.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -23,6 +24,7 @@
 		A00000000000000000000016 /* CalorieTrack.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CalorieTrack.entitlements; sourceTree = "<group>"; };
 		A00000000000000000000017 /* CalorieTrack.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CalorieTrack.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000000000000000000018 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A00000000000000000000019 /* FoodBarcodeScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodBarcodeScanner.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,6 +53,7 @@
 			children = (
 				A00000000000000000000011 /* CalorieTrackApp.swift */,
 				A00000000000000000000012 /* HealthStore.swift */,
+				A00000000000000000000019 /* FoodBarcodeScanner.swift */,
 				A00000000000000000000013 /* web */,
 				A00000000000000000000015 /* Info.plist */,
 				A00000000000000000000016 /* CalorieTrack.entitlements */,
@@ -144,6 +147,7 @@
 			files = (
 				A00000000000000000000001 /* CalorieTrackApp.swift in Sources */,
 				A00000000000000000000002 /* HealthStore.swift in Sources */,
+				A00000000000000000000006 /* FoodBarcodeScanner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

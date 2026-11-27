@@ -14,7 +14,8 @@ interface TodayPageProps {
   calorieEntries: CalorieEntry[];
   isOnline: boolean;
   onAddCalories: () => void;
-  onOpenMealScanner: () => void;
+  onSearchFood: () => void;
+  onScanBarcode: () => void;
   onEditEntry: (entry: CalorieEntry) => void;
   onDeleteEntry: (entry: CalorieEntry) => void;
   onLogWeight: () => void;
@@ -46,7 +47,8 @@ export function TodayPage({
   calorieEntries,
   isOnline,
   onAddCalories,
-  onOpenMealScanner,
+  onSearchFood,
+  onScanBarcode,
   onEditEntry,
   onDeleteEntry,
   onLogWeight,
@@ -65,21 +67,24 @@ export function TodayPage({
       <CalorieProgress consumedCalories={consumedCalories} targetCalories={targetCalories} />
 
       <section className="quick-actions">
-        <button type="button" className="button button--primary button--large" onClick={onAddCalories}>
+        <button type="button" className="button button--primary" onClick={onAddCalories}>
           + Add Calories
         </button>
         <button
           type="button"
-          className="button button--secondary button--large"
-          onClick={onOpenMealScanner}
+          className="button button--secondary"
+          onClick={onSearchFood}
         >
           Search Food
+        </button>
+        <button type="button" className="button button--secondary" onClick={onScanBarcode}>
+          Scan Barcode
         </button>
       </section>
 
       {!isOnline ? (
         <p className="supporting-copy">
-          New food searches need internet. Saved searches, training and manual calorie logging work offline.
+          New food searches and barcode lookups need internet. Saved searches, training and manual calorie logging work offline.
         </p>
       ) : null}
 

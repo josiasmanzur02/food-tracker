@@ -18,6 +18,7 @@ import {
   portionCalories
 } from '../src/services/foodNutrition';
 import { searchUsdaFoods } from '../src/services/usdaFoodSearch';
+import { lookupBarcode, normalizeBarcodeFood } from '../src/services/barcodeFood';
 import worker from '../worker/src/index.js';
 import type { ActivityDay, HealthSnapshot, HealthWorkout, TrainingData, TrainingSession, WorkoutLog } from '../src/types';
 
@@ -711,6 +712,72 @@ Object.defineProperty(globalThis, 'localStorage', {
 Object.defineProperty(globalThis, 'navigator', {
   value: { onLine: true },
   configurable: true
+});
+
+test('barcode calories preserve volume, zero energy and serving-only nutrition', () => {
+  const code = '0012345678905';
+  const drink = normalizeBarcodeFood({ product: {
+    product_name: 'Juice', product_quantity_unit: 'ml',
+    serving_quantity: '250', serving_quantity_unit: 'ml',
+    nutriments: { 'energy-kj_100g': 167.36 }
+  } }, code);
+  assert.ok(drink && drink.unit === 'ml');
+  assert.equal(drink.servingAmount, 250);
+  assert.equal(portionCalories(drink, 250), 100);
+
+  const zero = normalizeBarcodeFood({ product: {
+    product_name: 'Sparkling water', nutriments: { 'energy-kcal_100g': 0, 'energy-kj_100g': 4.184 }
+  } }, code);
+  assert.ok(zero && zero.unit === 'g');
+  assert.equal(portionCalories(zero, 50), 0);
+
+  const serving = { product_name: 'Crackers', nutrition_data_per: 'serving', serving_size: '6 pieces' };
+  assert.deepEqual(normalizeBarcodeFood({ product: {
+    ...serving, nutriments: { 'energy-kcal_serving': 110, 'energy-kcal_100g': 0 }
+  } }, code), {
+    id: code, description: 'Crackers', brand: null, unit: 'serving',
+    caloriesPerServing: 110, servingAmount: 1, servingDescription: '6 pieces'
+  });
+  assert.equal(normalizeBarcodeFood({ product: serving }, code), null);
+  const weighedServing = normalizeBarcodeFood({ product: {
+    ...serving, serving_quantity: 30, serving_quantity_unit: 'g',
+    nutriments: { 'energy-kcal_serving': 110, 'energy-kcal_100g': 367 }
+  } }, code);
+  assert.ok(weighedServing && weighedServing.unit === 'g');
+  assert.equal(portionCalories(weighedServing, 15), 55);
+});
+
+test('barcode lookup preserves leading zeroes, retries a typed UPC-E and distinguishes lookup failures', async () => {
+  const original = globalThis.fetch;
+  const requests: string[] = [];
+  const signal = new AbortController().signal;
+  try {
+    globalThis.fetch = async (url) => {
+      const request = new URL(String(url));
+      assert.equal(request.origin, 'https://world.openfoodfacts.org');
+      assert.match(request.searchParams.get('fields') ?? '', /nutriments/);
+      requests.push(request.pathname);
+      return request.pathname.endsWith('/04252614')
+        ? new Response('', { status: 404 })
+        : Response.json({ product: { product_name: 'Crackers', nutriments: { 'energy-kcal_100g': 340 } } });
+    };
+    await assert.rejects(lookupBarcode('123', signal), /digits/);
+    assert.equal((await lookupBarcode('0 425261 4', signal)).description, 'Crackers');
+    assert.deepEqual(requests, ['/api/v3/product/04252614', '/api/v3/product/042100005264']);
+    assert.equal((await lookupBarcode('04252614', signal, true)).description, 'Crackers');
+    assert.equal(requests[2], '/api/v3/product/042100005264');
+    await assert.rejects(lookupBarcode('04252614', signal, false), /No product found/);
+    assert.deepEqual(requests.slice(3), ['/api/v3/product/04252614']);
+
+    globalThis.fetch = async () => new Response('', { status: 404 });
+    await assert.rejects(lookupBarcode('3017624010701', signal), /No product found/);
+    globalThis.fetch = async () => Response.json({ product: { product_name: 'Crackers' } });
+    await assert.rejects(lookupBarcode('3017624010701', signal), /incomplete calorie data/);
+    globalThis.fetch = async () => new Response('', { status: 429 });
+    await assert.rejects(lookupBarcode('3017624010701', signal), /Too many/);
+  } finally {
+    globalThis.fetch = original;
+  }
 });
 
 test('search uses live USDA request shape, caches responses and reuses them offline', async () => {

@@ -7,6 +7,7 @@ CalorieTrack is a mobile-first Progressive Web App for simple daily calorie and 
 - First-run onboarding that estimates maintenance calories and a daily target using the Mifflin-St Jeor equation.
 - Today dashboard with calorie remaining, manual entry, online USDA food search, a daily football workout, and weight summary.
 - Food search works immediately with USDA public access, scales calories by grams or millilitres, and caches recent searches for offline reuse.
+- Barcode scanning looks up packaged food in [Open Food Facts](https://world.openfoodfacts.org/). On Today, tap **Scan Barcode**, scan the package or enter its digits, then review the portion and tap **Add to today**. Lookups need internet, and camera access in a browser requires HTTPS or localhost.
 - Football training in the Activity tab, with match scheduling, daily readiness, workout logging, kettlebell strength, ball skills, speed/jump foundations, and low-impact endurance.
 - Activity tab with an Apple Health daily summary and recorded workouts in the optional [iPhone app](ios/README.md). Automatic HealthKit sync requires the native iPhone app; it is unavailable in browsers.
 - Weight logging with same-day updates, progress calculations, trend chart, and estimated goal-date logic when enough data exists.
@@ -91,7 +92,7 @@ The app uses a manifest, generated icons, theme metadata, and a service worker s
 ## Local data and privacy
 
 - Calorie entries, weight entries, training preferences, matches, readiness check-ins, workout logs, profile data, and settings are stored in local browser storage on the current device.
-- Food queries are sent to USDA (or your configured search Worker). Training data stays on your device. Up to 30 food searches are cached locally for seven days; these disposable results are not included in backups.
+- Food queries are sent to USDA (or your configured search Worker). Barcode lookups send the barcode number to Open Food Facts. Camera images used to read a barcode stay on your device. Training data stays on your device. Up to 30 USDA food searches are cached locally for seven days; these disposable results are not included in backups.
 - No account, cloud sync, database, Supabase, Firebase, or backend is required for normal tracking.
 - Export creates a JSON backup download such as `calorietrack-backup-YYYY-MM-DD.json`.
 - Import validates the backup structure before replacing local data. Older backups gain conservative training and empty activity defaults; version 3 backups include training and cached Apple Health summaries. Import leaves Health sync disabled until you reconnect on the device.

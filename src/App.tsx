@@ -108,7 +108,7 @@ export default function App() {
   const [statusMessage, setStatusMessage] = useState('');
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const [scannerOpen, setScannerOpen] = useState(false);
-  const [foodSearchOpen, setFoodSearchOpen] = useState(false);
+  const [foodLookupMode, setFoodLookupMode] = useState<'search' | 'barcode' | null>(null);
   const [pendingImport, setPendingImport] = useState<ImportPreview | null>(null);
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
   const [calorieEditor, setCalorieEditor] = useState<{
@@ -555,7 +555,8 @@ export default function App() {
               onAddCalories={() =>
                 setCalorieEditor({ open: true, date: todayDate, entry: null })
               }
-              onOpenMealScanner={() => setFoodSearchOpen(true)}
+              onSearchFood={() => setFoodLookupMode('search')}
+              onScanBarcode={() => setFoodLookupMode('barcode')}
               trainingSession={buildTrainingWeek(appData.training, getWeekStart(todayDate), todayDate, appData.activity.snapshot).find((session) => session.date === todayDate)!}
               onOpenTraining={() => navigate('training')}
               onEditEntry={(entry) =>
@@ -641,8 +642,12 @@ export default function App() {
       />
 
       <FoodSearchSheet
-        open={foodSearchOpen}
-        onClose={() => setFoodSearchOpen(false)}
+        mode={foodLookupMode}
+        onClose={() => setFoodLookupMode(null)}
+        onAddManually={() => {
+          setFoodLookupMode(null);
+          setCalorieEditor({ open: true, date: todayDate, entry: null });
+        }}
         onAddFood={(input) => {
           const nextData = addCalorieEntry({
             date: todayDate,
@@ -652,7 +657,7 @@ export default function App() {
             source: 'food'
           });
           setAppData(nextData);
-          setFoodSearchOpen(false);
+          setFoodLookupMode(null);
           setStatusMessage('Food estimate added.');
         }}
       />

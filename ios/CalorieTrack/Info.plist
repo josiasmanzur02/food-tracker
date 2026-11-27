@@ -10,7 +10,7 @@
   <key>CFBundleVersion</key><string>1</string>
   <key>LSRequiresIPhoneOS</key><true/>
   <key>NSHealthShareUsageDescription</key><string>Show your steps, Move, Exercise, standing time and recorded workouts on your Activity page. Your activity stays on this device.</string>
-  <key>NSCameraUsageDescription</key><string>Take a photo of your meal to estimate its calories.</string>
+  <key>NSCameraUsageDescription</key><string>Scan food barcodes and take meal photos to help log calories.</string>
   <key>UILaunchScreen</key><dict/>
   <key>UIApplicationSceneManifest</key><dict>
     <key>UIApplicationSupportsMultipleScenes</key><false/>

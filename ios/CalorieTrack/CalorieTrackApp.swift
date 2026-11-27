@@ -32,6 +32,7 @@ final class CalorieTrackController: UIViewController, WKScriptMessageHandlerWith
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "appleHealth")
         configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "exportBackup")
+        configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "foodBarcode")
         webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self
         webView.scrollView.contentInsetAdjustmentBehavior = .never
@@ -55,7 +56,15 @@ final class CalorieTrackController: UIViewController, WKScriptMessageHandlerWith
         // Never expose device data to remote pages, child frames or external links.
         guard message.frameInfo.isMainFrame, isBundledPage(message.frameInfo.request.url),
               let body = message.body as? [String: Any] else {
-            replyHandler(nil, "Apple Health is only available to the bundled CalorieTrack app.")
+            replyHandler(nil, "Device features are only available to the bundled CalorieTrack app.")
+            return
+        }
+        if message.name == "foodBarcode" {
+            guard presentedViewController == nil else {
+                replyHandler(nil, "The camera cannot be opened right now.")
+                return
+            }
+            present(FoodBarcodeScanner(reply: replyHandler), animated: true)
             return
         }
         if message.name == "exportBackup" {
